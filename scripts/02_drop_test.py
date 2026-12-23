@@ -1,12 +1,11 @@
 import mujoco
 import numpy as np
 import matplotlib.pyplot as plt
+import g1_utils
 
-SCENE = "third_party/mujoco_menagerie/unitree_g1/scene.xml"
 
 def run(mode, seconds=3.0):
-    model = mujoco.MjModel.from_xml_path(SCENE)
-    data = mujoco.MjData(model)
+    model, data = g1_utils.load()
     mujoco.mj_resetDataKeyframe(model, data, model.key("stand").id)
 
     jids = model.actuator_trnid[:, 0]   # melyik ízületet mozgatja az aktuátor
