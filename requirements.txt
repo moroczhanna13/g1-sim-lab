@@ -3,3 +3,9 @@ numpy
 matplotlib
 imageio[ffmpeg]
 gymnasium
+onnx
+onnxruntime
+stable-baselines3
+tensorboard
+pytest
+lerobot[dataset,training]

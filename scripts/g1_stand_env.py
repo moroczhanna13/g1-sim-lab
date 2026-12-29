@@ -11,7 +11,8 @@ from g1_utils import (KNEES_BENT, KNEES_BENT_HEIGHT, dof_idx, load, pd_torque,
 class G1StandEnv(gym.Env):
     metadata = {"render_modes": ["rgb_array"], "render_fps": 50}
 
-    def __init__(self, render_mode=None, max_push=0.5, episode_seconds=5.0):
+    def __init__(self, render_mode=None, max_push=0.5, episode_seconds=5.0, still=0.0):
+        self.still = still  # mennyire büntetjük, ha a robot elmászkál
         self.model, self.data = load()
         to_torque_mode(self.model)
         self.q0 = pose_vector(self.model, KNEES_BENT)
@@ -56,6 +57,7 @@ class G1StandEnv(gym.Env):
         w, x, y, z = self.data.qpos[3:7]
         upright = 1 - 2 * (x * x + y * y)          # 1, ha egyenes; csökken, ahogy dől
         reward = 1.0 + upright - 0.01 * float(np.sum(np.square(action)))
+        reward -= self.still * float(np.sum(np.square(self.data.qvel[0:2])))
         terminated = bool(height < 0.5)           # elesett
         truncated = self.steps >= self.max_steps   # lejárt az idő
         return self._obs(), reward, terminated, truncated, {"height": height}
